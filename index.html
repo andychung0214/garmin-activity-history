@@ -205,7 +205,7 @@ function initRecords(){
         <span class="stamp">${r.title}</span>
         <div style="font-size:1.5em;font-family:'Noto Serif TC',serif;color:var(--indigo);font-weight:900">${r.value}</div>
         <h3>${a.name}</h3>
-        <p>${a.date} ・ ${a.distance_km} 公里 ・ ${a.duration_text}${a.speed_kmh!=null&&r.key!=='fastest_speed'?` ・ 均速 ${a.speed_kmh} 公里／小時`:''}${a.pace&&r.key!=='fastest_pace'?` ・ 配速 ${a.pace}／公里`:''}${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}</p>
+        <p>${a.date} ・ ${a.distance_km} 公里 ・ ${a.duration_text}${a.speed_kmh!=null&&r.key!=='fastest_speed'?` ・ 均速 ${a.speed_kmh.toFixed(1)} 公里／小時`:''}${a.pace&&r.key!=='fastest_pace'?` ・ 配速 ${a.pace}／公里`:''}${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}</p>
         ${clickable?'<p style="color:var(--muted);font-size:.85em">點此看軌跡 ↓</p>':'<p style="color:var(--muted);font-size:.85em">無 GPS 軌跡，僅列成績</p>'}
       </div>`}).join('')}</div>
     ${g.pace_rule?`<p style="color:var(--muted);font-size:.88em">${g.pace_rule}</p>`:''}
