@@ -71,6 +71,7 @@ footer{color:var(--muted);font-size:.88em;text-align:center;padding:24px 0}
   <section class="card"><h2>地圖・GPS 軌跡</h2>
     <p style="color:var(--muted)">點下面列表任一筆活動，這裡只顯示該筆軌跡。預設中心為台灣全島。</p>
     <div id="map"></div>
+    <div id="trackColors" style="margin:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="color:var(--muted);font-size:.9em">軌跡顏色：</span></div>
     <div id="trackInfo" style="margin-top:10px"></div>
     <h3>海拔剖面</h3>
     <div id="elev2d" class="chart"></div>
@@ -128,6 +129,39 @@ function initBlossom(){
   })();
 }
 function fmt(n){return n.toLocaleString('zh-Hant-TW')}
+function fmtDuration(min){
+  if(min==null) return '';
+  if(min<60) return `${min} 分`;
+  const total=Math.round(min), h=Math.floor(total/60), m=total%60;
+  return m===0?`${h} 小時`:`${h} 小時 ${m} 分`;
+}
+// 軌跡顏色：預設森林綠，可切換（與送報送羊奶遊戲同組配色）
+const TRACK_COLORS=[
+  {name:'森林綠',hex:'#1E5631'},
+  {name:'酒紅色',hex:'#722F37'},
+  {name:'倫敦藍',hex:'#1F4E79'},
+  {name:'聰穎黃',hex:'#F2C200'},
+];
+let trackColor=TRACK_COLORS[0].hex;
+try{ const saved=localStorage.getItem('garmin-track-color'); if(saved&&TRACK_COLORS.some(c=>c.hex===saved)) trackColor=saved; }catch(e){}
+function initTrackColors(){
+  const box=$('#trackColors');
+  TRACK_COLORS.forEach(c=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='ghost'; b.textContent=c.name;
+    b.style.cssText='padding:6px 12px;display:inline-flex;align-items:center;gap:6px';
+    b.innerHTML=`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c.hex};border:1px solid rgba(0,0,0,.2)"></span>${c.name}`;
+    if(c.hex===trackColor){b.style.outline='2px solid var(--indigo)';b.style.outlineOffset='1px'}
+    b.onclick=()=>{
+      trackColor=c.hex;
+      try{localStorage.setItem('garmin-track-color',c.hex)}catch(e){}
+      if(polyline) polyline.setStyle({color:trackColor});
+      box.querySelectorAll('button').forEach(x=>{x.style.outline='';x.style.outlineOffset=''});
+      b.style.outline='2px solid var(--indigo)'; b.style.outlineOffset='1px';
+    };
+    box.appendChild(b);
+  });
+}
 function roll(el, target){ // number roll-up
   if(reduced){el.textContent=fmt(target);return}
   const t0=performance.now(), d=900;
@@ -136,7 +170,7 @@ function roll(el, target){ // number roll-up
 async function load(){
   const [a,s]=await Promise.all([fetch('data/activities.json').then(r=>r.json()),fetch('data/stats.json').then(r=>r.json())]);
   ACTIVITIES=a; STATS=s.stats; FEATURED=s.featured;
-  initCounts(); initFeatured(); initFilters(); initMap(); initCharts(); applyFromURL(); renderList(true);
+  initCounts(); initFeatured(); initFilters(); initMap(); initTrackColors(); initCharts(); applyFromURL(); renderList(true);
   $('#toggleBlossom').textContent = blossomOn?'櫻花：開':'櫻花：關';
 }
 function initCounts(){
@@ -195,15 +229,19 @@ function renderList(reset){
   const batch=filtered.slice(shown,shown+30); shown+=batch.length;
   $('#listMeta').textContent=`共 ${filtered.length} 筆，已顯示 ${shown} 筆`;
   $('#moreBtn').disabled=shown>=filtered.length;
+  let firstNew=null;
   for(const a of batch){
     const d=document.createElement('div'); d.className='item'+(a.id===selectedId?' sel':''); d.dataset.id=a.id;
     d.innerHTML=`<div class="datebox"><b>${a.date.slice(5)}</b>${a.date.slice(0,4)}</div>
     <div><span class="tag">${a.type_label}</span><span class="tag">${a.location==='台灣・其他'||a.location==='其他國家'?'其他':a.location}</span><strong>${a.name}</strong>
-    <div style="color:var(--muted);font-size:.9em">${a.distance_km} 公里 ・ ${a.duration_min} 分${a.avg_hr!=null?' ・ 平均心率 '+a.avg_hr:''}${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}${a.calories?' ・ '+a.calories+' kcal':''}</div></div>
+    <div style="color:var(--muted);font-size:.9em">${a.distance_km} 公里 ・ ${fmtDuration(a.duration_min)}${a.avg_hr!=null?' ・ 平均心率 '+a.avg_hr:''}${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}${a.calories?' ・ '+a.calories+' kcal':''}</div></div>
     <div class="meta2" style="color:var(--muted)">${a.time}</div>`;
     d.onclick=()=>selectActivity(a.id,true);
     $('#list').appendChild(d);
+    if(!firstNew) firstNew=d;
   }
+  // 載入更多後捲到第一筆新項目，讓使用者看得到真的多出了 30 筆
+  if(!reset&&firstNew) firstNew.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
 }
 function initMap(){
   map=L.map('map',{renderer:L.canvas()}).setView([23.7,121.0],7);
@@ -224,7 +262,7 @@ async function selectActivity(id, scroll){
   const latlngs=gj.geometry.coordinates.map(c=>[c[1],c[0]]);
   info.textContent=`${a.date} ${a.name} ・ ${a.type_label} ・ ${a.distance_km} 公里 ・ 軌跡點 ${gj.properties.points}（原始 ${gj.properties.points_original} 點，抽稀後）`;
   // draw-on animation
-  polyline=L.polyline([],{color:'#C73E2E',weight:4}).addTo(map);
+  polyline=L.polyline([],{color:trackColor,weight:4}).addTo(map);
   map.fitBounds(L.latLngBounds(latlngs),{padding:[30,30]});
   startMarker=L.marker(latlngs[0]).addTo(map).bindPopup('起點');
   endMarker=L.marker(latlngs[latlngs.length-1]).addTo(map).bindPopup('終點');
