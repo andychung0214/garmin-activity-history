@@ -63,35 +63,35 @@
       {
         "key": "longest",
         "title": "最遠距離",
-        "value": "78.18 公里",
+        "value": "43.24 公里",
         "activity": {
-          "id": "a386",
-          "date": "2018-04-21",
-          "name": "［42Race] 練跑",
+          "id": "a403",
+          "date": "2018-02-18",
+          "name": "2018 京都馬拉松",
           "type_label": "跑步",
-          "distance_km": 78.18,
-          "duration_min": 365.1,
-          "duration_text": "6 小時 5 分",
-          "elevation_gain_m": 2597.1,
+          "distance_km": 43.24,
+          "duration_min": 345.6,
+          "duration_text": "5 小時 46 分",
+          "elevation_gain_m": 226.6,
           "has_track": true,
-          "pace": "4'40\""
+          "pace": "8'00\""
         }
       },
       {
         "key": "fastest_pace",
         "title": "最快配速",
-        "value": "4'40\"／公里",
+        "value": "5'53\"／公里",
         "activity": {
-          "id": "a386",
-          "date": "2018-04-21",
-          "name": "［42Race] 練跑",
+          "id": "a378",
+          "date": "2018-05-12",
+          "name": "長庚練跑",
           "type_label": "跑步",
-          "distance_km": 78.18,
-          "duration_min": 365.1,
-          "duration_text": "6 小時 5 分",
-          "elevation_gain_m": 2597.1,
+          "distance_km": 5.46,
+          "duration_min": 32.1,
+          "duration_text": "32.1 分",
+          "elevation_gain_m": 54.8,
           "has_track": true,
-          "pace": "4'40\""
+          "pace": "5'53\""
         }
       },
       {
@@ -181,7 +181,8 @@
       }
     ],
     "pace_rule": "最快配速僅計距離 5 公里以上、配速 4:00–10:00／公里者。",
-    "dist_rule": "5K／10K／半馬／全馬最快完賽：取距離不短於目標 0.5 公里、不長於目標 2 公里者，以最快完賽時間計。"
+    "dist_rule": "5K／10K／半馬／全馬最快完賽：取距離不短於目標 0.5 公里、不長於目標 2 公里者，以最快完賽時間計。",
+    "note": "最遠距離、最快配速不計 [42Race] 相關活動（非實際數據）。"
   },
   "swimming": {
     "label": "游泳",
