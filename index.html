@@ -59,6 +59,8 @@ footer{color:var(--muted);font-size:.88em;text-align:center;padding:24px 0}
 <main class="wrap">
   <section class="card"><h2>精選活動</h2><div class="featured" id="featured"></div></section>
 
+  <section class="card"><h2>各類個人紀錄</h2><div id="records"></div><p id="recordsNote" style="color:var(--muted);font-size:.88em"></p></section>
+
   <section class="card"><h2>圖表一覽</h2>
     <h3>年度里程（公里）</h3><div id="chartYear" class="chart"></div>
     <h3>月度里程（公里，全部年份合計）</h3><div id="chartMonth" class="chart"></div>
@@ -167,10 +169,11 @@ function roll(el, target){ // number roll-up
   const t0=performance.now(), d=900;
   (function f(t){const k=Math.min(1,(t-t0)/d);el.textContent=fmt(Math.round(target*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0);
 }
+let RECORDS=null;
 async function load(){
-  const [a,s]=await Promise.all([fetch('data/activities.json').then(r=>r.json()),fetch('data/stats.json').then(r=>r.json())]);
-  ACTIVITIES=a; STATS=s.stats; FEATURED=s.featured;
-  initCounts(); initFeatured(); initFilters(); initMap(); initTrackColors(); initCharts(); applyFromURL(); renderList(true);
+  const [a,s,rec]=await Promise.all([fetch('data/activities.json').then(r=>r.json()),fetch('data/stats.json').then(r=>r.json()),fetch('data/records.json').then(r=>r.json())]);
+  ACTIVITIES=a; STATS=s.stats; FEATURED=s.featured; RECORDS=rec;
+  initCounts(); initFeatured(); initRecords(); initFilters(); initMap(); initTrackColors(); initCharts(); applyFromURL(); renderList(true);
   $('#toggleBlossom').textContent = blossomOn?'櫻花：開':'櫻花：關';
 }
 function initCounts(){
@@ -189,6 +192,28 @@ function initFeatured(){
     ['最長距離',f.longest],['最大爬升',f.max_elevation],['最新一筆',f.latest]
   ].map(([t,a])=>`<div class="feat" data-id="${a.id}"><span class="stamp">${t}</span><h3>${a.name}</h3><p>${a.date} ・ ${a.type_label} ・ ${a.distance_km} 公里${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}</p></div>`).join('');
   el.querySelectorAll('.feat').forEach(d=>d.onclick=()=>selectActivity(d.dataset.id,true));
+}
+function initRecords(){
+  if(!RECORDS) return;
+  const el=$('#records');
+  const groups=['road_biking','running','swimming'].map(k=>RECORDS[k]).filter(Boolean);
+  el.innerHTML=groups.map(g=>`
+    <h3 style="margin-top:14px">${g.label}（${g.count} 筆）</h3>
+    <div class="featured">${g.records.map(r=>{
+      const a=r.activity, clickable=a.has_track&&a.id;
+      return `<div class="feat" ${clickable?`data-id="${a.id}" style="cursor:pointer"`:''}>
+        <span class="stamp">${r.title}</span>
+        <div style="font-size:1.5em;font-family:'Noto Serif TC',serif;color:var(--indigo);font-weight:900">${r.value}</div>
+        <h3>${a.name}</h3>
+        <p>${a.date} ・ ${a.distance_km} 公里 ・ ${a.duration_text}${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}</p>
+        ${clickable?'<p style="color:var(--muted);font-size:.85em">點此看軌跡 ↓</p>':'<p style="color:var(--muted);font-size:.85em">無 GPS 軌跡，僅列成績</p>'}
+      </div>`}).join('')}</div>
+    ${g.pace_rule?`<p style="color:var(--muted);font-size:.88em">${g.pace_rule}</p>`:''}
+    ${g.note?`<p style="color:var(--muted);font-size:.88em">${g.note}</p>`:''}
+  `).join('');
+  el.querySelectorAll('.feat[data-id]').forEach(d=>d.onclick=()=>selectActivity(d.dataset.id,true));
+  const ex=RECORDS.excluded||[];
+  $('#recordsNote').textContent=ex.length?('未列入最快配速的異常紀錄：'+ex.map(e=>`${e.date} ${e.name} ${e.distance_km} 公里 ${e.duration_min} 分（${e.reason}）`).join('；')):'';
 }
 function initFilters(){
   const years=[...new Set(ACTIVITIES.map(a=>a.date.slice(0,4)))].sort().reverse();

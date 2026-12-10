@@ -1,0 +1,236 @@
+{
+  "road_biking": {
+    "label": "公路車",
+    "count": 30,
+    "records": [
+      {
+        "key": "longest",
+        "title": "最遠距離",
+        "value": "513.96 公里",
+        "activity": {
+          "id": "a107",
+          "date": "2024-11-09",
+          "name": "富貴角-鵝鑾鼻 （TBA 雙塔）",
+          "type_label": "公路車",
+          "distance_km": 513.96,
+          "duration_min": 1780.9,
+          "duration_text": "29 小時 41 分",
+          "elevation_gain_m": 1524.0,
+          "has_track": true
+        }
+      },
+      {
+        "key": "fastest_speed",
+        "title": "最快均速",
+        "value": "18.5 公里／小時",
+        "activity": {
+          "id": "a118",
+          "date": "2024-09-28",
+          "name": "一日北鹿",
+          "type_label": "公路車",
+          "distance_km": 212.53,
+          "duration_min": 689.8,
+          "duration_text": "11 小時 30 分",
+          "elevation_gain_m": 773.0,
+          "has_track": true,
+          "speed_kmh": 18.5
+        }
+      },
+      {
+        "key": "max_climb",
+        "title": "最大爬升",
+        "value": "3,619 公尺",
+        "activity": {
+          "id": "a326",
+          "date": "2019-05-04",
+          "name": "1日雙北",
+          "type_label": "公路車",
+          "distance_km": 258.83,
+          "duration_min": 1190.1,
+          "duration_text": "19 小時 50 分",
+          "elevation_gain_m": 3619.0,
+          "has_track": true
+        }
+      }
+    ]
+  },
+  "running": {
+    "label": "跑步",
+    "count": 225,
+    "records": [
+      {
+        "key": "longest",
+        "title": "最遠距離",
+        "value": "78.18 公里",
+        "activity": {
+          "id": "a386",
+          "date": "2018-04-21",
+          "name": "［42Race] 練跑",
+          "type_label": "跑步",
+          "distance_km": 78.18,
+          "duration_min": 365.1,
+          "duration_text": "6 小時 5 分",
+          "elevation_gain_m": 2597.1,
+          "has_track": true
+        }
+      },
+      {
+        "key": "fastest_pace",
+        "title": "最快配速",
+        "value": "4'40\"／公里",
+        "activity": {
+          "id": "a386",
+          "date": "2018-04-21",
+          "name": "［42Race] 練跑",
+          "type_label": "跑步",
+          "distance_km": 78.18,
+          "duration_min": 365.1,
+          "duration_text": "6 小時 5 分",
+          "elevation_gain_m": 2597.1,
+          "has_track": true,
+          "pace": "4'40\""
+        }
+      },
+      {
+        "key": "max_climb",
+        "title": "最大爬升",
+        "value": "2,657 公尺",
+        "activity": {
+          "id": "a429",
+          "date": "2017-11-11",
+          "name": "殘念-馬祖路跑",
+          "type_label": "跑步",
+          "distance_km": 34.34,
+          "duration_min": 353.5,
+          "duration_text": "5 小時 54 分",
+          "elevation_gain_m": 2656.7,
+          "has_track": true
+        }
+      },
+      {
+        "key": "best_5K",
+        "title": "5K最快完賽",
+        "value": "31.2 分",
+        "activity": {
+          "id": "a026",
+          "date": "2026-01-30",
+          "name": "大安區 - 基礎訓練",
+          "type_label": "跑步",
+          "distance_km": 4.6,
+          "duration_min": 31.2,
+          "duration_text": "31.2 分",
+          "elevation_gain_m": 4.0,
+          "has_track": true
+        }
+      },
+      {
+        "key": "best_10K",
+        "title": "10K最快完賽",
+        "value": "1 小時 5 分",
+        "activity": {
+          "id": "a416",
+          "date": "2018-01-14",
+          "name": "國家地理-野生動物路跑",
+          "type_label": "跑步",
+          "distance_km": 9.6,
+          "duration_min": 64.9,
+          "duration_text": "1 小時 5 分",
+          "elevation_gain_m": 379.6,
+          "has_track": true
+        }
+      },
+      {
+        "key": "best_半馬",
+        "title": "半馬最快完賽",
+        "value": "2 小時 29 分",
+        "activity": {
+          "id": "a040",
+          "date": "2025-12-28",
+          "name": "嘉義公益馬拉松-半馬",
+          "type_label": "跑步",
+          "distance_km": 20.63,
+          "duration_min": 149.1,
+          "duration_text": "2 小時 29 分",
+          "elevation_gain_m": 273.0,
+          "has_track": true
+        }
+      },
+      {
+        "key": "best_全馬",
+        "title": "全馬最快完賽",
+        "value": "6 小時 29 分",
+        "activity": {
+          "id": "a496",
+          "date": "2016-10-30",
+          "name": "全馬-日月潭環潭",
+          "type_label": "跑步",
+          "distance_km": 42.4,
+          "duration_min": 389.0,
+          "duration_text": "6 小時 29 分",
+          "elevation_gain_m": 1487.5,
+          "has_track": true
+        }
+      }
+    ],
+    "pace_rule": "最快配速僅計距離 5 公里以上、配速 4:00–10:00／公里者。"
+  },
+  "swimming": {
+    "label": "游泳",
+    "count": 12,
+    "note": "共 12 筆：開放水域 4 筆、泳池 8 筆；泳池游泳無 GPS 軌跡，僅列成績（依使用者要求列入）。",
+    "records": [
+      {
+        "key": "longest",
+        "title": "最遠距離",
+        "value": "2.56 公里",
+        "activity": {
+          "id": "a349",
+          "date": "2018-09-16",
+          "name": "泳渡日月潭",
+          "type_label": "開放水域游泳",
+          "distance_km": 2.56,
+          "duration_min": 109.9,
+          "duration_text": "1 小時 50 分",
+          "elevation_gain_m": null,
+          "has_track": true,
+          "pace": "42'56\"",
+          "pool": false
+        }
+      },
+      {
+        "key": "fastest_pace",
+        "title": "最快配速",
+        "value": "20'16\"／公里",
+        "activity": {
+          "id": null,
+          "date": "2016-09-15",
+          "name": "貝克漢-游泳",
+          "type_label": "開放水域游泳",
+          "distance_km": 1.88,
+          "duration_min": 38.1,
+          "duration_text": "38.1 分",
+          "elevation_gain_m": null,
+          "has_track": false,
+          "pace": "20'16\"",
+          "pool": false
+        }
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "date": "2018-02-12",
+      "name": "慢跑",
+      "distance_km": 12.02,
+      "duration_min": 16.4,
+      "reason": "配速 1'22\"／公里，明顯異常，未列入最快配速。"
+    },
+    {
+      "date": "2018-03-21",
+      "name": "慢跑",
+      "distance_km": 16.25,
+      "duration_min": 50.7,
+      "reason": "配速 3'07\"／公里，明顯異常，未列入最快配速。"
+    }
+  ]
+}
