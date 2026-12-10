@@ -7,6 +7,7 @@
 - `index.html` — 單頁靜態站：首頁、精選活動、圖表（ECharts）、Leaflet 地圖、活動列表
 - `data/activities.json` — 顯示的活動（Q4 規則後，FIT 完整篩選驗證為 528 筆）
 - `data/stats.json` — 總數、缺口、隱藏筆數、精選活動
+- `data/records.json` — 各類個人紀錄（公路車／跑步／游泳；跑步最快配速僅計 5 公里以上且配速 4:00–10:00／公里，2 筆異常配速排除並列出；游泳含泳池成績，泳池活動無 GPS 軌跡僅列成績）
 - `data/tracks/*.geojson` — 每筆活動獨立軌跡檔，檔名為內部 ID（a001–a528），點選才載入；座標 6 位小數、抽稀至 ≤600 點
 - `.nojekyll` — 停用 GitHub Pages 預設 Jekyll
 
