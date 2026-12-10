@@ -1,0 +1,3 @@
+# never commit raw FIT / original export
+*.fit
+*.gpx
