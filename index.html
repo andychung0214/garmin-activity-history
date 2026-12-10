@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鍾狂的運動活動歷程｜2016–2026</title>
+<meta name="description" content="693 筆 Garmin 活動歷程：單車、跑步、虛擬騎乘，Leaflet GPS 軌跡、各式圖表，日式設計。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--washi:#FAF6EE;--paper:#FFFDF7;--ink:#2B2B2B;--muted:#6B6558;--indigo:#2A4A7F;--deep:#1E3A5F;--verm:#C73E2E;--pink:#E8A0B4;--line:#E3DCCB;--gold:#B98A2F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--washi);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6}
+h1,h2,h3{font-family:"Noto Serif TC",serif;color:var(--deep);margin:.2em 0}
+a{color:var(--indigo)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:linear-gradient(180deg,#F3EAD8,#FAF6EE);border-bottom:3px double var(--indigo);padding:28px 0 8px}
+.stamp{display:inline-block;border:2px solid var(--verm);color:var(--verm);border-radius:6px;padding:2px 10px;font-family:"Noto Serif TC",serif;font-weight:900;transform:rotate(-3deg)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
+.count{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.count b{font-size:2em;font-family:"Noto Serif TC",serif;color:var(--indigo);display:block}
+.notice{background:#FFF3E0;border:1px solid #E8C48A;border-radius:10px;padding:10px 14px;font-size:.92em;margin:12px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters label{font-size:.85em;color:var(--muted);display:block}
+select,input[type=search]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:140px}
+button{font:inherit;background:var(--indigo);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+button.ghost{background:#fff;color:var(--indigo);border:1px solid var(--indigo)}
+button:disabled{opacity:.5}
+#map{height:420px;border-radius:12px;border:1px solid var(--line);z-index:1}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:86px 1fr auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.item:hover{border-color:var(--indigo)}
+.item.sel{outline:2px solid var(--verm)}
+.datebox{text-align:center;border-right:1px dashed var(--line);padding-right:12px}
+.datebox b{font-size:1.4em;font-family:"Noto Serif TC",serif;color:var(--verm);display:block}
+.tag{display:inline-block;background:#EAF0FA;color:var(--deep);border-radius:20px;padding:1px 9px;font-size:.82em;margin-right:4px}
+.chart{height:300px;width:100%}
+.chart-tall{height:340px}
+#elev3d{height:300px;width:100%;display:none;background:#0f1b2d;border-radius:10px}
+#blossom{position:fixed;inset:0;pointer-events:none;z-index:5}
+.featured{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.feat{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper);cursor:pointer}
+.feat h3{font-size:1.05em}
+footer{color:var(--muted);font-size:.88em;text-align:center;padding:24px 0}
+@media (max-width:640px){.item{grid-template-columns:64px 1fr}.item .meta2{display:none}}
+</style>
+</head>
+<body>
+<canvas id="blossom" aria-hidden="true"></canvas>
+<header class="hero"><div class="wrap">
+  <span class="stamp">運動日誌</span>
+  <h1>鍾狂的運動活動歷程</h1>
+  <p>2016–2026 ・ Garmin 活動全紀錄 ・ <a href="https://tool.crownchung.tw/side-projects/">鍾狂｜Side Projects</a></p>
+  <div class="counts" id="counts"></div>
+  <div class="notice" id="gapNotice"></div>
+</div></header>
+<main class="wrap">
+  <section class="card"><h2>精選活動</h2><div class="featured" id="featured"></div></section>
+
+  <section class="card"><h2>圖表一覽</h2>
+    <h3>年度里程（公里）</h3><div id="chartYear" class="chart"></div>
+    <h3>月度里程（公里，全部年份合計）</h3><div id="chartMonth" class="chart"></div>
+    <h3>活動類型占比</h3><div id="chartType" class="chart"></div>
+    <h3>行事曆熱力圖（活動天數）</h3><div id="chartCal" class="chart-tall chart"></div>
+    <h3>平均心率趨勢（每筆活動平均心率）</h3><div id="chartHr" class="chart"></div>
+    <p style="color:var(--muted);font-size:.9em">心率區間以 Garmin Connect 顯示的區間為準；本站圖表以每筆活動的平均心率呈現，逐點心率請點活動看海拔／心率剖面。</p>
+  </section>
+
+  <section class="card"><h2>地圖・GPS 軌跡</h2>
+    <p style="color:var(--muted)">點下面列表任一筆活動，這裡只顯示該筆軌跡。預設中心為台灣全島。</p>
+    <div id="map"></div>
+    <div id="trackInfo" style="margin-top:10px"></div>
+    <h3>海拔剖面</h3>
+    <div id="elev2d" class="chart"></div>
+    <div id="elev3d"></div>
+    <button id="toggle3d" class="ghost" type="button">切換 3D 海拔剖面</button>
+  </section>
+
+  <section class="card"><h2>活動列表</h2>
+    <div class="filters">
+      <div><label>年份</label><select id="fYear"><option value="">全部年份</option></select></div>
+      <div><label>活動類型</label><select id="fType"><option value="">全部類型</option></select></div>
+      <div><label>地點</label><select id="fLoc"><option value="">全部地點</option></select></div>
+      <div><label>關鍵字</label><input type="search" id="fQ" placeholder="活動名稱…"></div>
+      <button id="clearF" class="ghost" type="button">全部清除</button>
+      <button id="toggleBlossom" class="ghost" type="button">櫻花：開</button>
+    </div>
+    <p id="listMeta" style="color:var(--muted)"></p>
+    <div class="list" id="list"></div>
+    <div style="text-align:center;margin-top:12px"><button id="moreBtn" type="button">載入更多（30 筆）</button></div>
+  </section>
+
+  <section class="card"><h2>資料說明</h2>
+    <ul>
+      <li>資料來源：Garmin 整帳戶匯出，摘要 693 筆（2016-07-10 至 2026-09-27）；GPS 軌跡來自原始 FIT 檔，逐檔以 file_id type=activity 篩選，再以開始時間＋距離一對一匹配摘要檔，檔名數字不可用、email 前綴已去除，原始 FIT 不進 repo。</li>
+      <li>顯示規則：隱藏無 GPS 的活動，低於 1 公里也隱藏；卡片欄位有才顯示。</li>
+      <li>地點：以 GPS 起點判定，台灣照縣市、外國按國家，真實＋虛擬都算；判定不到歸「其他」。</li>
+      <li id="hiddenNote"></li>
+      <li>缺口說明：2021 年 0 筆活動；2026 年資料只到 2026-09-27。</li>
+      <li>配色為自訂現代近似值：傳統和色沒有官方標準 HEX。</li>
+    </ul>
+  </section>
+</main>
+<footer>garmin-activity-history ・ <a href="https://andychung0214.github.io/garmin-activity-history/">andychung0214.github.io/garmin-activity-history/</a> ・ 資料為使用者本人活動，軌跡全部公開</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"></script>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let ACTIVITIES=[], STATS=null, FEATURED=null, filtered=[], shown=0, selectedId=null, map, polyline=null, startMarker=null, endMarker=null;
+let blossomOn=true, petals=[];
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduced) blossomOn=false;
+// --- cherry blossom ---
+function initBlossom(){
+  const c=$('#blossom'), ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight}
+  resize(); addEventListener('resize',resize);
+  for(let i=0;i<28;i++) petals.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:3+Math.random()*5,s:.4+Math.random()*.8,ph:Math.random()*6.28});
+  (function tick(){
+    requestAnimationFrame(tick);
+    ctx.clearRect(0,0,c.width,c.height);
+    if(!blossomOn||reduced) return;
+    for(const p of petals){p.y+=p.s;p.x+=Math.sin(p.y/60+p.ph)*.6;if(p.y>c.height+10){p.y=-10;p.x=Math.random()*c.width}
+      ctx.fillStyle='rgba(232,160,180,.75)';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.7,p.ph,0,6.29);ctx.fill();}
+  })();
+}
+function fmt(n){return n.toLocaleString('zh-Hant-TW')}
+function roll(el, target){ // number roll-up
+  if(reduced){el.textContent=fmt(target);return}
+  const t0=performance.now(), d=900;
+  (function f(t){const k=Math.min(1,(t-t0)/d);el.textContent=fmt(Math.round(target*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0);
+}
+async function load(){
+  const [a,s]=await Promise.all([fetch('data/activities.json').then(r=>r.json()),fetch('data/stats.json').then(r=>r.json())]);
+  ACTIVITIES=a; STATS=s.stats; FEATURED=s.featured;
+  initCounts(); initFeatured(); initFilters(); initMap(); initCharts(); applyFromURL(); renderList(true);
+  $('#toggleBlossom').textContent = blossomOn?'櫻花：開':'櫻花：關';
+}
+function initCounts(){
+  const el=$('#counts');
+  el.innerHTML=`<div class="count"><b data-n="${STATS.displayed}">0</b>顯示活動</div>
+  <div class="count"><b data-n="${STATS.total}">0</b>活動總數</div>
+  <div class="count"><b data-n="${Math.round(STATS.cycling_km)}">0</b>單車公里</div>
+  <div class="count"><b data-n="${Math.round(STATS.running_km)}">0</b>跑步公里</div>`;
+  el.querySelectorAll('b').forEach(b=>roll(b,+b.dataset.n));
+  $('#gapNotice').textContent=`缺口說明：2021 年 0 筆活動；2026 年資料只到 2026-09-27。另有 ${STATS.hidden} 筆因無 GPS 或低於 1 公里未顯示（無 GPS ${STATS.hidden_no_gps} 筆、低於 1 公里 ${STATS.hidden_short} 筆）。`;
+  $('#hiddenNote').textContent=`未顯示：${STATS.hidden} 筆（無 GPS ${STATS.hidden_no_gps} 筆、低於 1 公里 ${STATS.hidden_short} 筆），依 Q4 規則隱藏。`;
+}
+function initFeatured(){
+  const f=FEATURED, el=$('#featured');
+  el.innerHTML=[
+    ['最長距離',f.longest],['最大爬升',f.max_elevation],['最新一筆',f.latest]
+  ].map(([t,a])=>`<div class="feat" data-id="${a.id}"><span class="stamp">${t}</span><h3>${a.name}</h3><p>${a.date} ・ ${a.type_label} ・ ${a.distance_km} 公里${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}</p></div>`).join('');
+  el.querySelectorAll('.feat').forEach(d=>d.onclick=()=>selectActivity(d.dataset.id,true));
+}
+function initFilters(){
+  const years=[...new Set(ACTIVITIES.map(a=>a.date.slice(0,4)))].sort().reverse();
+  $('#fYear').innerHTML='<option value="">全部年份</option>'+years.map(y=>`<option>${y}</option>`).join('')+(STATS.by_year['2021']===0?'<option value="2021">2021（0 筆）</option>':'');
+  const types=[...new Set(ACTIVITIES.map(a=>a.type))];
+  $('#fType').innerHTML='<option value="">全部類型</option>'+types.map(t=>`<option value="${t}">${ACTIVITIES.find(a=>a.type===t).type_label}（${ACTIVITIES.filter(a=>a.type===t).length}）</option>`).join('');
+  const locs=[...new Set(ACTIVITIES.map(a=>a.location))].sort((x,y)=>ACTIVITIES.filter(a=>a.location===y).length-ACTIVITIES.filter(a=>a.location===x).length);
+  $('#fLoc').innerHTML='<option value="">全部地點</option>'+locs.map(l=>`<option value="${l}">${l==='台灣・其他'||l==='其他國家'?'其他':l}（${ACTIVITIES.filter(a=>a.location===l).length}）</option>`).join('');
+  ['fYear','fType','fLoc'].forEach(id=>$('#'+id).onchange=()=>{shown=0;syncURL();renderList(true)});
+  let t; $('#fQ').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{shown=0;syncURL();renderList(true)},250)};
+  $('#clearF').onclick=()=>{$('#fYear').value='';$('#fType').value='';$('#fLoc').value='';$('#fQ').value='';shown=0;syncURL();renderList(true)};
+  $('#moreBtn').onclick=()=>renderList(false);
+  $('#toggleBlossom').onclick=e=>{blossomOn=!blossomOn;e.target.textContent=blossomOn?'櫻花：開':'櫻花：關'};
+}
+function applyFromURL(){
+  const p=new URLSearchParams(location.search);
+  if(p.get('year'))$('#fYear').value=p.get('year');
+  if(p.get('type'))$('#fType').value=p.get('type');
+  if(p.get('loc'))$('#fLoc').value=p.get('loc');
+  if(p.get('q'))$('#fQ').value=p.get('q');
+}
+function syncURL(){
+  const p=new URLSearchParams();
+  if($('#fYear').value)p.set('year',$('#fYear').value);
+  if($('#fType').value)p.set('type',$('#fType').value);
+  if($('#fLoc').value)p.set('loc',$('#fLoc').value);
+  if($('#fQ').value)p.set('q',$('#fQ').value);
+  history.replaceState(null,'',location.pathname+(p.toString()?'?'+p.toString():''));
+}
+function getFiltered(){
+  const y=$('#fYear').value, t=$('#fType').value, l=$('#fLoc').value, q=$('#fQ').value.trim();
+  if(y==='2021') return [];
+  return ACTIVITIES.filter(a=>(!y||a.date.startsWith(y))&&(!t||a.type===t)&&(!l||a.location===l)&&(!q||a.name.includes(q)));
+}
+function renderList(reset){
+  filtered=getFiltered();
+  if(reset){shown=0;$('#list').innerHTML=''}
+  const batch=filtered.slice(shown,shown+30); shown+=batch.length;
+  $('#listMeta').textContent=`共 ${filtered.length} 筆，已顯示 ${shown} 筆`;
+  $('#moreBtn').disabled=shown>=filtered.length;
+  for(const a of batch){
+    const d=document.createElement('div'); d.className='item'+(a.id===selectedId?' sel':''); d.dataset.id=a.id;
+    d.innerHTML=`<div class="datebox"><b>${a.date.slice(5)}</b>${a.date.slice(0,4)}</div>
+    <div><span class="tag">${a.type_label}</span><span class="tag">${a.location==='台灣・其他'||a.location==='其他國家'?'其他':a.location}</span><strong>${a.name}</strong>
+    <div style="color:var(--muted);font-size:.9em">${a.distance_km} 公里 ・ ${a.duration_min} 分${a.avg_hr!=null?' ・ 平均心率 '+a.avg_hr:''}${a.elevation_gain_m!=null?' ・ 爬升 '+a.elevation_gain_m+' m':''}${a.calories?' ・ '+a.calories+' kcal':''}</div></div>
+    <div class="meta2" style="color:var(--muted)">${a.time}</div>`;
+    d.onclick=()=>selectActivity(a.id,true);
+    $('#list').appendChild(d);
+  }
+}
+function initMap(){
+  map=L.map('map',{renderer:L.canvas()}).setView([23.7,121.0],7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
+}
+async function selectActivity(id, scroll){
+  selectedId=id;
+  document.querySelectorAll('.item').forEach(el=>el.classList.toggle('sel',el.dataset.id===id));
+  const a=ACTIVITIES.find(x=>x.id===id); if(!a) return;
+  if(scroll) $('#map').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+  let gj=null;
+  try{ gj=await fetch(`data/tracks/${a.id}.geojson`).then(r=>{if(!r.ok)throw 0;return r.json()}) }catch(e){}
+  if(polyline){map.removeLayer(polyline);polyline=null}
+  if(startMarker){map.removeLayer(startMarker);startMarker=null}
+  if(endMarker){map.removeLayer(endMarker);endMarker=null}
+  const info=$('#trackInfo');
+  if(!gj){ info.textContent=`${a.name}：軌跡檔尚未產生（FIT 篩選中或無逐點 GPS），摘要距離 ${a.distance_km} 公里。`; drawElev(null); return; }
+  const latlngs=gj.geometry.coordinates.map(c=>[c[1],c[0]]);
+  info.textContent=`${a.date} ${a.name} ・ ${a.type_label} ・ ${a.distance_km} 公里 ・ 軌跡點 ${gj.properties.points}（原始 ${gj.properties.points_original} 點，抽稀後）`;
+  // draw-on animation
+  polyline=L.polyline([],{color:'#C73E2E',weight:4}).addTo(map);
+  map.fitBounds(L.latLngBounds(latlngs),{padding:[30,30]});
+  startMarker=L.marker(latlngs[0]).addTo(map).bindPopup('起點');
+  endMarker=L.marker(latlngs[latlngs.length-1]).addTo(map).bindPopup('終點');
+  if(reduced){polyline.setLatLngs(latlngs);drawElev(gj);return}
+  let i=0; const step=Math.max(1,Math.floor(latlngs.length/120));
+  const timer=setInterval(()=>{i=Math.min(latlngs.length,i+step);polyline.setLatLngs(latlngs.slice(0,i));if(i>=latlngs.length){clearInterval(timer);drawElev(gj)}},30);
+}
+let elevChart=null;
+function drawElev(gj){
+  const el=$('#elev2d');
+  if(!gj){ if(elevChart)elevChart.clear(); el.innerHTML='<p style="color:var(--muted)">無海拔剖面。</p>'; return; }
+  if(!elevChart) elevChart=echarts.init(el);
+  const elev=gj.properties.elevation, n=elev.length;
+  const dist=gj.geometry.coordinates.map((_,i)=>+(i/(n-1)* (ACTIVITIES.find(a=>a.start_gmt_ms===gj.properties.startTimeGmt)?.distance_km||0)).toFixed(2));
+  elevChart.setOption({tooltip:{trigger:'axis'},xAxis:{type:'category',data:dist,name:'距離（km）'},yAxis:{type:'value',name:'海拔（m）'},series:[{type:'line',data:elev,areaStyle:{},smooth:true,showSymbol:false,lineStyle:{color:'#2A4A7F'}}]});
+  window._lastGj=gj;
+}
+$('#toggle3d').onclick=()=>{
+  const box=$('#elev3d'), gj=window._lastGj;
+  if(!gj){alert('請先點一筆活動');return}
+  const show=box.style.display!=='block'; box.style.display=show?'block':'none';
+  if(show) draw3d(gj);
+};
+function draw3d(gj){
+  const box=$('#elev3d'); box.innerHTML='';
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0f1b2d);
+  const cam=new THREE.PerspectiveCamera(50, box.clientWidth/300, .1, 1000); cam.position.set(0,18,28); cam.lookAt(0,0,0);
+  const ren=new THREE.WebGLRenderer({antialias:true}); ren.setSize(box.clientWidth,300); box.appendChild(ren.domElement);
+  const pts=gj.properties.elevation.map((e,i)=>new THREE.Vector3((i/(gj.properties.elevation.length-1)-.5)*30, (e||0)/200, 0));
+  const geo=new THREE.BufferGeometry().setFromPoints(pts);
+  scene.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xE8A0B4})));
+  const grid=new THREE.GridHelper(30,10,0x2A4A7F,0x1E3A5F); grid.position.y=-1; scene.add(grid);
+  (function anim(){requestAnimationFrame(anim); scene.rotation.y+=0.003; ren.render(scene,cam)})();
+}
+function initCharts(){
+  const byYear={}; ACTIVITIES.forEach(a=>{byYear[a.date.slice(0,4)]=(byYear[a.date.slice(0,4)]||0)+a.distance_km});
+  const years=Object.keys(byYear).sort();
+  echarts.init($('#chartYear')).setOption({tooltip:{},xAxis:{type:'category',data:years},yAxis:{},series:[{type:'bar',data:years.map(y=>+byYear[y].toFixed(1)),itemStyle:{color:'#2A4A7F'}}]});
+  const byMonth=Array(12).fill(0); ACTIVITIES.forEach(a=>{byMonth[+a.date.slice(5,7)-1]+=a.distance_km});
+  echarts.init($('#chartMonth')).setOption({tooltip:{},xAxis:{type:'category',data:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']},yAxis:{},series:[{type:'bar',data:byMonth.map(v=>+v.toFixed(1)),itemStyle:{color:'#C73E2E'}}]});
+  const byType={}; ACTIVITIES.forEach(a=>{byType[a.type_label]=(byType[a.type_label]||0)+1});
+  echarts.init($('#chartType')).setOption({tooltip:{trigger:'item'},series:[{type:'pie',radius:'60%',data:Object.entries(byType).map(([n,v])=>({name:n,value:v}))}]});
+  // calendar heatmap: count per day
+  const perDay={}; ACTIVITIES.forEach(a=>{perDay[a.date]=(perDay[a.date]||0)+1});
+  const calData=Object.entries(perDay).map(([d,v])=>[d,v]);
+  const cal=echarts.init($('#chartCal'));
+  cal.setOption({tooltip:{},visualMap:{min:0,max:3,calculable:true,orient:'horizontal',left:'center',bottom:0},calendar:{range:['2016','2026'],cellSize:[14,14]},series:[{type:'heatmap',coordinateSystem:'calendar',data:calData}]});
+  // HR trend: avg HR per year
+  const hrByYear={}; ACTIVITIES.forEach(a=>{if(a.avg_hr!=null){(hrByYear[a.date.slice(0,4)]=hrByYear[a.date.slice(0,4)]||[]).push(a.avg_hr)}});
+  const hy=Object.keys(hrByYear).sort();
+  echarts.init($('#chartHr')).setOption({tooltip:{},xAxis:{type:'category',data:hy},yAxis:{name:'平均心率 bpm'},series:[{type:'line',data:hy.map(y=>+(hrByYear[y].reduce((s,v)=>s+v,0)/hrByYear[y].length).toFixed(1)),itemStyle:{color:'#C73E2E'}}]});
+}
+initBlossom(); load();
+</script>
+</body>
+</html>
