@@ -16,7 +16,8 @@
           "duration_min": 1780.9,
           "duration_text": "29 小時 41 分",
           "elevation_gain_m": 1524.0,
-          "has_track": true
+          "has_track": true,
+          "speed_kmh": 17.3
         }
       },
       {
@@ -49,7 +50,8 @@
           "duration_min": 1190.1,
           "duration_text": "19 小時 50 分",
           "elevation_gain_m": 3619.0,
-          "has_track": true
+          "has_track": true,
+          "speed_kmh": 13.0
         }
       }
     ]
@@ -71,7 +73,8 @@
           "duration_min": 365.1,
           "duration_text": "6 小時 5 分",
           "elevation_gain_m": 2597.1,
-          "has_track": true
+          "has_track": true,
+          "pace": "4'40\""
         }
       },
       {
@@ -104,7 +107,8 @@
           "duration_min": 353.5,
           "duration_text": "5 小時 54 分",
           "elevation_gain_m": 2656.7,
-          "has_track": true
+          "has_track": true,
+          "pace": "10'18\""
         }
       },
       {
@@ -120,7 +124,8 @@
           "duration_min": 31.2,
           "duration_text": "31.2 分",
           "elevation_gain_m": 4.0,
-          "has_track": true
+          "has_track": true,
+          "pace": "6'47\""
         }
       },
       {
@@ -136,7 +141,8 @@
           "duration_min": 64.9,
           "duration_text": "1 小時 5 分",
           "elevation_gain_m": 379.6,
-          "has_track": true
+          "has_track": true,
+          "pace": "6'46\""
         }
       },
       {
@@ -152,27 +158,30 @@
           "duration_min": 149.1,
           "duration_text": "2 小時 29 分",
           "elevation_gain_m": 273.0,
-          "has_track": true
+          "has_track": true,
+          "pace": "7'14\""
         }
       },
       {
         "key": "best_全馬",
         "title": "全馬最快完賽",
-        "value": "6 小時 29 分",
+        "value": "5 小時 46 分",
         "activity": {
-          "id": "a496",
-          "date": "2016-10-30",
-          "name": "全馬-日月潭環潭",
+          "id": "a403",
+          "date": "2018-02-18",
+          "name": "2018 京都馬拉松",
           "type_label": "跑步",
-          "distance_km": 42.4,
-          "duration_min": 389.0,
-          "duration_text": "6 小時 29 分",
-          "elevation_gain_m": 1487.5,
-          "has_track": true
+          "distance_km": 43.24,
+          "duration_min": 345.6,
+          "duration_text": "5 小時 46 分",
+          "elevation_gain_m": 226.6,
+          "has_track": true,
+          "pace": "8'00\""
         }
       }
     ],
-    "pace_rule": "最快配速僅計距離 5 公里以上、配速 4:00–10:00／公里者。"
+    "pace_rule": "最快配速僅計距離 5 公里以上、配速 4:00–10:00／公里者。",
+    "dist_rule": "5K／10K／半馬／全馬最快完賽：取距離不短於目標 0.5 公里、不長於目標 2 公里者，以最快完賽時間計。"
   },
   "swimming": {
     "label": "游泳",
